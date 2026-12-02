@@ -1,22 +1,28 @@
 # Marco 4 — Adaptação e integração
 
-## 1. Integração e adaptação da implementação
+## 1. Integração com a biblioteca `algs4`
 
-A solução foi implementada em **Python 3** no arquivo [main.py](file:///home/pedro/Documents/faculdade/Grafos/grafos2026.2/T3/src/main.py), utilizando apenas a biblioteca padrão (`collections.deque` e `sys`), sem dependências externas.
+Como a versão Python da biblioteca da disciplina (`algs4-py`) não possui os módulos de fluxo máximo, foi realizado o porte fiel para Python 3 das três classes da versão Java (`algs4-java`) em [algs4_flow.py](file:///home/pedro/Documents/faculdade/Grafos/grafos2026.2/T3/src/algs4_flow.py):
 
-## 2. Justificativa das alterações realizadas
+- `FlowEdge` (baseada em `algs4-java/algs4/FlowEdge.java`): representa uma aresta capacitada com fluxo atual e acesso à capacidade residual nos dois sentidos;
+- `FlowNetwork` (baseada em `algs4-java/algs4/FlowNetwork.java`): representa a rede de fluxo por lista de adjacência, adicionando cada `FlowEdge` nas listas dos dois extremos;
+- `FordFulkerson` (baseada em `algs4-java/algs4/FordFulkerson.java`): implementa o algoritmo de **Edmonds-Karp** (Ford-Fulkerson com BFS via `collections.deque`) para calcular o fluxo máximo de `s` até `t`.
 
-| Elemento | Adaptação para o Distinct Routes | Justificativa |
+A solução principal em [main.py](file:///home/pedro/Documents/faculdade/Grafos/grafos2026.2/T3/src/main.py) importa e utiliza diretamente essas três classes.
+
+## 2. Alterações e adaptações para o CSES 1711
+
+| Elemento | Adaptação realizada | Justificativa |
 | --- | --- | --- |
-| Estrutura `Edge` | Armazena `to`, `rev`, `cap`, `is_original` e `used` | Permite representar o grafo residual com acesso `O(1)` à aresta reversa e distinguir arestas reais de reversas na reconstrução |
-| Capacidade unitária (`cap = 1`) | Todas as arestas originais recebem capacidade `1` e as reversas `0` | Garante que cada teletransportador seja usado no máximo uma vez |
-| Arestas paralelas | Cada leitura `(a, b)` adiciona um novo objeto `Edge` em `adj[a]` | Suporta múltiplos teletransportadores entre o mesmo par de salas sem sobrescrever capacidades |
-| `extract_path` com `used` | Consome apenas arestas com `is_original == True`, `cap == 0` e `used == False` | Evita que uma mesma aresta saturada seja reutilizada em mais de uma rota na impressão |
+| Capacidades inteiras (`int`) | `FlowEdge` e `FordFulkerson` usam `int` em vez de `double`/`float` | Evita imprecisões de ponto flutuante e simplifica a verificação exata de fluxo saturado (`flow == 1`) |
+| Capacidade unitária | Cada teletransportador `(a, b)` é inserido como `FlowEdge(a, b, 1)` | Garante que cada teletransportador seja utilizado no máximo uma vez |
+| Reconstrução das rotas (`extract_path`) | Adicionada fora da `algs4`: percorre `network.adj(curr)` filtrando `edge.from_vertex() == curr` e `edge.flow() == 1` | A `FordFulkerson` original calcula apenas o valor do fluxo máximo e o corte mínimo, não os caminhos; filtrar por `from_vertex() == curr` evita seguir arestas no sentido reverso |
+| Conjunto `used_edges` (`id(edge)`) | Marca cada `FlowEdge` já consumida na reconstrução | Impede reutilização de arestas em múltiplas rotas e suporta corretamente arestas paralelas |
 
 ## 3. Dependências
 
 - **Linguagem:** Python 3.
-- **Bibliotecas:** apenas biblioteca padrão (`collections.deque` para a fila da BFS e `sys` para leitura/escrita rápida via `stdin`/`stdout`).
+- **Bibliotecas:** apenas biblioteca padrão (`collections.deque` e `sys`) + módulo local [algs4_flow.py](file:///home/pedro/Documents/faculdade/Grafos/grafos2026.2/T3/src/algs4_flow.py).
 
 ## 4. Execução reproduzível
 
